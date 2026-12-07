@@ -2,6 +2,15 @@ name: Free macOS GUI Session
 on:
   workflow_dispatch:
     inputs:
+      macos_version:
+        description: 'Select macOS Runner (macos-14 is fastest Apple Silicon)'
+        required: true
+        default: 'macos-14'
+        type: choice
+        options:
+          - macos-14
+          - macos-15
+          - macos-13
       vnc_password:
         description: 'Set VNC Password (min 8 chars)'
         required: true
@@ -9,7 +18,7 @@ on:
 
 jobs:
   macos-gui:
-    runs-on: macos-latest
+    runs-on: ${{ github.event.inputs.macos_version }}
     timeout-minutes: 360
     steps:
       - name: Enable macOS Screen Sharing (VNC) & Install Cloudflared
