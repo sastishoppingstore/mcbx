@@ -3,16 +3,11 @@ on:
   workflow_dispatch:
     inputs:
       macos_version:
-        description: 'Select macOS Runner (macos-14 is fastest Apple Silicon)'
+        description: 'Runner'
         required: true
         default: 'macos-14'
-        type: choice
-        options:
-          - macos-14
-          - macos-15
-          - macos-13
       vnc_password:
-        description: 'Set VNC Password (min 8 chars)'
+        description: 'VNC Password'
         required: true
         default: 'YascoMac2026'
 
@@ -21,16 +16,8 @@ jobs:
     runs-on: ${{ github.event.inputs.macos_version }}
     timeout-minutes: 360
     steps:
-      - name: Enable macOS Screen Sharing (VNC) & Install Cloudflared
+      - name: Enable VNC and Tunnel
         run: |
-          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
-            -activate -configure -access -on \
-            -clientopts -setvnclegacy -vnclegacy yes \
-            -clientopts -setvncpw -vncpw "${{ github.event.inputs.vnc_password }}" \
-            -restart -agent -privs -all
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart -activate -configure -access -on -clientopts -setvnclegacy -vnclegacy yes -clientopts -setvncpw -vncpw "${{ github.event.inputs.vnc_password }}" -restart -agent -privs -all
           brew install cloudflared
-
-      - name: Start Cloudflare VNC Tunnel
-        run: |
-          echo "=== COPY THE trycloudflare.com URL BELOW ==="
           cloudflared tunnel --url tcp://localhost:5900
